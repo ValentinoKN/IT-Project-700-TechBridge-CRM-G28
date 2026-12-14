@@ -19,6 +19,7 @@ SEARCH_FIELDS = {
     "companies": ["name", "industry", "email"],
     "leads": ["contact__first_name", "contact__last_name", "source", "status"],
     "deals": ["title", "contact__first_name", "contact__last_name", "stage"],
+    "activities": ["detail", "activity_type", "contact__first_name", "contact__last_name", "deal__title"],
 }
 
 
@@ -213,8 +214,9 @@ def deal_form(request, pk=None):
 @login_required
 def activity_list(request):
     activities = own_or_all(request.user, Activity.objects.select_related("owner", "contact", "deal"), "owner")
+    activities, term = list_context(request, activities, SEARCH_FIELDS["activities"])
     page = page_records(request, activities)
-    return render(request, "crm/activity_list.html", {"activities": page, "page_obj": page})
+    return render(request, "crm/activity_list.html", {"activities": page, "page_obj": page, "term": term})
 
 
 @login_required
