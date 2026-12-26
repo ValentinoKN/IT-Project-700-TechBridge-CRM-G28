@@ -60,7 +60,9 @@ def limit_form_choices(form, user):
     if "company" in form.fields:
         form.fields["company"].queryset = Company.objects.filter(Q(account_manager=user) | Q(pk=form.instance.company_id))
     if "contact" in form.fields:
-        form.fields["contact"].queryset = Contact.objects.filter(assigned_to=user)
+        # Same rule as company: a rep keeps the contact already saved on this lead or deal,
+        # even if a manager has since given that contact to another rep.
+        form.fields["contact"].queryset = Contact.objects.filter(Q(assigned_to=user) | Q(pk=form.instance.contact_id))
     if "deal" in form.fields:
         form.fields["deal"].queryset = Deal.objects.filter(owner=user)
     return form

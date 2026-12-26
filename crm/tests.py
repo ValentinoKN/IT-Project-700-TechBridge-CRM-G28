@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 
-from .models import Activity, Company, Contact, Lead, User
+from .models import Activity, Company, Contact, Deal, Lead, User
 
 
 class CrmTests(TestCase):
@@ -122,3 +122,43 @@ class CrmTests(TestCase):
         contact.refresh_from_db()
         self.assertEqual(response.status_code, 302)
         self.assertEqual(contact.phone, "0821234567")
+
+    def test_representative_can_keep_contact_assigned_to_someone_else_when_editing_lead(self):
+        # A manager gave the contact to rep two, but the lead still belongs to rep one.
+        lead = Lead.objects.create(contact=self.contact, source="Website", assigned_to=self.rep_one)
+        self.contact.assigned_to = self.rep_two
+        self.contact.save()
+        self.client.login(username="repone", password="testpass")
+
+        response = self.client.post(reverse("lead_edit", args=[lead.id]), {"contact": self.contact.id, "source": "Website", "status": "Contacted", "assigned_to": self.rep_one.id})
+
+        lead.refresh_from_db()
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(lead.status, "Contacted")
+        self.assertEqual(lead.contact, self.contact)
+
+    def test_representative_can_keep_contact_assigned_to_someone_else_when_editing_deal(self):
+        deal = Deal.objects.create(contact=self.contact, title="Support plan", value=1000, owner=self.rep_one)
+        self.contact.assigned_to = self.rep_two
+        self.contact.save()
+        self.client.login(username="repone", password="testpass")
+
+        response = self.client.post(reverse("deal_edit", args=[deal.id]), {"contact": self.contact.id, "title": "Support plan", "stage": "Proposal", "value": "1500", "owner": self.rep_one.id})
+
+        deal.refresh_from_db()
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(deal.value, 1500)
+        self.assertEqual(deal.contact, self.contact)
+
+    def test_representative_cannot_move_lead_to_another_reps_contact(self):
+        # Only the contact already saved on the lead is kept. Any other rep's contact is still refused.
+        other_contact = Contact.objects.create(company=self.contact.company, first_name="Alex", last_name="Other", email="alex@example.com", assigned_to=self.rep_two)
+        lead = Lead.objects.create(contact=self.contact, source="Website", assigned_to=self.rep_one)
+        self.client.login(username="repone", password="testpass")
+
+        response = self.client.post(reverse("lead_edit", args=[lead.id]), {"contact": other_contact.id, "source": "Website", "status": "New", "assigned_to": self.rep_one.id})
+
+        lead.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Select a valid choice.")
+        self.assertEqual(lead.contact, self.contact)
