@@ -193,6 +193,17 @@ class Phase4Checks(TestCase):
     def test_unknown_export_is_not_found(self):
         self.assertEqual(self.client.get(reverse('export_csv', args=['users'])).status_code, 404)
 
+    def test_activity_search_finds_matches_and_respects_role(self):
+        Activity.objects.create(contact=self.contact, owner=self.rep, activity_type='Call', detail='Asked about backups')
+        Activity.objects.create(contact=self.contact, owner=self.rep, activity_type='Note', detail='Sent brochure')
+        Activity.objects.create(contact=self.other_contact, owner=self.other, activity_type='Call', detail='Asked about backups too')
+        response = self.client.get(reverse('activity_list'), {'q': 'backups'})
+        self.assertEqual([item.detail for item in response.context['activities']], ['Asked about backups'])
+        self.assertContains(response, 'record-search')
+        self.assertContains(response, 'matching')
+        empty = self.client.get(reverse('activity_list'), {'q': 'no_match_at_all'})
+        self.assertEqual(len(empty.context['activities']), 0)
+
     def test_login_required_and_wrong_password(self):
         self.client.logout()
         self.assertEqual(self.client.get(reverse('dashboard')).status_code, 302)

@@ -10,7 +10,7 @@
   <p class="records-caption">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}{% if term %} matching &ldquo;{{ term }}&rdquo;{% endif %}</p>
 <div class="table-responsive"><table class="table mb-0">
   <thead><tr><th scope="col">Name</th><th scope="col">Company</th><th scope="col">Email</th><th scope="col">Owner</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
-  <tbody>{% for item in contacts %}<tr><td class="record-name">{{ item }}</td><td>{{ item.company }}</td><td>{{ item.email }}</td><td>{{ item.assigned_to.username }}</td><td class="row-actions"><a href="{% url 'contact_edit' item.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="empty-row">No contacts found.</td></tr>{% endfor %}</tbody>
+  <tbody>{% for item in contacts %}<tr><td class="record-name">{{ item }}</td><td>{{ item.company }}</td><td>{{ item.email }}</td><td>{{ item.assigned_to.username }}</td><td class="row-actions"><a href="{% url 'followup_add' %}?contact={{ item.pk }}">Schedule follow-up</a><a href="{% url 'contact_edit' item.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="empty-row">No contacts found.</td></tr>{% endfor %}</tbody>
 </table></div>
 {% include 'crm/pagination.html' %}
 </section>

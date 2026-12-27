@@ -14,7 +14,7 @@
     <div class="page-context">
       <button class="menu-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation"><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#menu"></use></svg></button>
       <span class="context-home">Workspace</span><span class="context-separator" aria-hidden="true">/</span>
-      <strong>{% if '/companies/' in request.path %}Companies{% elif '/contacts/' in request.path %}Contacts{% elif '/leads/' in request.path %}Leads{% elif '/deals/' in request.path %}Deals{% elif '/activities/' in request.path %}Activities{% else %}Dashboard{% endif %}</strong>
+      <strong>{% if '/companies/' in request.path %}Companies{% elif '/contacts/' in request.path %}Contacts{% elif '/leads/' in request.path %}Leads{% elif '/deals/' in request.path %}Deals{% elif '/activities/' in request.path %}Activities{% elif '/follow-ups/' in request.path %}Follow-ups{% else %}Dashboard{% endif %}</strong>
     </div>
     <div class="account-tools">
       <div class="staff-account"><span class="staff-avatar" aria-hidden="true">{{ user.username|first|upper }}</span><div class="staff-name">{{ user.username }}<small>{{ user.get_role_display }}</small></div></div>
@@ -32,6 +32,7 @@
         <li><a class="nav-link{% if '/leads/' in request.path %} active{% endif %}" href="{% url 'lead_list' %}"{% if '/leads/' in request.path %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#leads"></use></svg>Leads</a></li>
         <li><a class="nav-link{% if '/deals/' in request.path %} active{% endif %}" href="{% url 'deal_list' %}"{% if '/deals/' in request.path %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#deals"></use></svg>Deals</a></li>
         <li><a class="nav-link{% if '/activities/' in request.path %} active{% endif %}" href="{% url 'activity_list' %}"{% if '/activities/' in request.path %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#activities"></use></svg>Activities</a></li>
+        <li><a class="nav-link{% if '/follow-ups/' in request.path %} active{% endif %}" href="{% url 'followup_list' %}"{% if '/follow-ups/' in request.path %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#leads"></use></svg>Follow-ups</a></li>
         {% if user.role == 'ADMIN' %}<li><a class="nav-link" href="/admin/"><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#admin"></use></svg>Staff admin</a></li>{% endif %}
       </ul>
     </nav>

@@ -1,8 +1,6 @@
-# Presentation build changes
+# Windows build notes
 
-These changes follow the submitted Phase 5 implementation. They prepare the same
-CRM for the group presentation. They do not change the submitted report or turn
-planned acceptance checks into completed results.
+The Windows application builds on Phase 5. These notes cover the current launcher and v1.0.0. Earlier reports describe the program at the time they were written.
 
 ## Application interface
 
@@ -11,7 +9,7 @@ above the workspace. Smaller screens use a collapsible menu. The dashboard gives
 the open pipeline value more space and retains the existing counts and activity
 list. Tables have a shared search/action toolbar. Forms retain the single-column
 layout, required markers, Save/Cancel controls and field-level errors from the
-design. New styling and navigation icons are local assets.
+design. The stylesheet and navigation icons are local assets. Version 1.0.0 adds an Activities search box, a Follow-ups list and form, shortcuts on Contacts and open Leads, and a pending summary on the existing dashboard.
 
 List pages show up to 25 records. Search and ownership filtering run before
 pagination. CSV export still receives every permitted search match, rather than
@@ -27,13 +25,13 @@ provides checked SQLite backup/restore controls. The default data folder is
 
 `regional_data.py` prepares fictional Durban and Umhlanga starting records for a
 new workspace. The starting set contains 80 Companies, 160 Contacts, 240 Leads,
-120 Deals and 240 Activities. The four initial usernames are `admin`, `manager`,
+120 Deals, 240 Activities and 20 scheduled Follow-ups. The four initial usernames are `admin`, `manager`,
 `rep` and `rep_north`. Their initial password comes from the setup form.
 No working database, local secret or password belongs in the source repository.
 
 ## Design foundation retained
 
-The six CRM models and existing migration history remain in place. Form validation,
+The six original models and migrations through 0005 remain in place. Migration 0006 creates FollowUp and 0007 aligns the duplicate warning with the model. Existing workspaces with accounts keep their own records. Form validation,
 server ownership checks, password hashing, CSRF protection and the protected
 lead-to-deal conversion stay in the application. SQLite remains the local Windows
 option. PostgreSQL/Docker remains the separate source configuration.

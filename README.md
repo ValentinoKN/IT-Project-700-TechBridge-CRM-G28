@@ -1,64 +1,104 @@
-# TechBridge MSP CRM
+# TechBridge CRM · ITP700 Group 28
 
-Group 28's ITP700 project for a fictional IT support business. The CRM connects
-companies, contacts, enquiries, deals and follow-up notes.
+We built TechBridge for a fictional IT support business. If a customer calls about a quote, the next person who answers should be able to see who the customer is, what was discussed, what the deal is worth and who needs to call back. The CRM keeps that information together.
 
-## Open the Windows application
+## Run it on a fresh Windows PC
 
-Use the `TechBridgeCRM.exe` supplied with the presentation handover. Double-click
-it and choose a password on first run. Sign in as `rep`, `rep_north`, `manager` or
-`admin` with that password. The administrator can maintain staff accounts.
+**[Download TechBridgeCRM.exe for Windows x64](https://github.com/ValentinoKN/IT-Project-700-TechBridge-CRM-G28/releases/download/v1.0.0/TechBridgeCRM.exe)** · [Release and file details](https://github.com/ValentinoKN/IT-Project-700-TechBridge-CRM-G28/releases/tag/v1.0.0)
 
-Keep the TechBridge control window open while using the browser. Its **Open CRM**,
-**Back up records** and **Restore backup** buttons manage the local workspace.
-Closing that window stops the server. See [Windows instructions](INSTALL_WINDOWS.txt).
+1. Create a folder called **TechBridge** on your Desktop. Save the EXE there. This is the complete app. You only need a browser. You can skip the source ZIP, Git, Python and Docker.
+2. Double-click **TechBridgeCRM.exe**. On the first run, choose and confirm a private password of at least 10 characters. Avoid common or all-number passwords. Setup loads fictional Durban and Umhlanga records.
+3. Leave the small TechBridge control window open. It opens the login page in your browser. If the page doesn't open, click **Open CRM** or copy the address shown in the window.
+4. Sign in as **`rep`** with the password you just chose. Use **`manager`** to see the whole team. All four accounts start with that same password.
+5. Sign out when done. Close the control window to stop the CRM. Closing the browser alone leaves it running. Double-click the EXE again next time.
 
-The presentation build is one Windows x64 EXE with its runtime and local assets
-embedded. Python and Docker are needed only for the separate source workflows.
-The application saves SQLite records under `%LOCALAPPDATA%\TechBridgeCRMGroup28`.
+The EXE is unsigned. Windows may show an unknown publisher warning. Check that the file came from this project's release and compare the SHA-256 below. If the PC blocks it, check with the administrator. Keep Windows protection enabled.
 
-## Basic workflow
+```powershell
+Get-FileHash -Algorithm SHA256 .\TechBridgeCRM.exe
+```
 
-1. Add a company and a contact at that company.
-2. Record a lead and its enquiry source.
-3. Convert the eligible lead, then edit the new deal's stage and value.
-4. Log an activity against one contact or one deal.
-5. Review the dashboard, search lists or export Companies, Leads and Deals to CSV.
+Run that optional check from the folder containing the EXE. The v1.0.0 hash is
+`4F0D8BF60557B271899A543301AD3A145D5DAA0C0293DCA15FD638F8D74F3F5D`.
 
-Representatives see their assigned or owned records. Managers and administrators
-can review business records across staff. Staff administration also requires the
-appropriate account permissions. Email activities record notes about emails.
+[Full Windows instructions](INSTALL_WINDOWS.txt)
 
-## What changed after Phase 5
+## Try one customer from start to finish
 
-The presentation build adds a revised interface, 25-row list pages, fictional
-regional starting records and a windowed first-run/backup launcher. The CRM models,
-migration sequence, access rules and conversion transaction remain the submitted
-foundation. The submitted report remains a record of its original build and tests.
-See [presentation build notes](docs/PRESENTATION_BUILD.md) for the change details.
+1. In **Companies**, add a fictional customer. In **Contacts**, add the person you spoke to and select their company.
+2. Capture the enquiry in **Leads**. Use **Convert** on an open lead. That creates a linked deal in Prospecting at R0.00. Update the stage and value in **Deals**. Lost or converted leads cannot be converted again.
+3. Log a call in **Activities** against either the contact or the deal. Search by note, activity type, the directly linked contact's first or last name, or the linked deal's title.
+4. In **Follow-ups**, schedule a call, email or meeting for the contact. You can link an open lead belonging to that contact. Only one follow-up can be pending per contact. Reschedule it, complete it or cancel it.
+5. Check the dashboard. It groups pending follow-ups by South African calendar date. A call earlier today still counts as due today. Completing it removes it from the pending figures. Won and lost deals drop out of the open pipeline value.
+6. Search **Companies**, **Leads**, **Deals** or **Follow-ups** and select **Export CSV**. The file includes all permitted matches, even when the list has more than one 25-row page.
 
-## Run or rebuild from source
+### Who can see what
 
-Use Python 3.12 x64 and `requirements-lock.txt`. Run `python launch_crm.py` from
-the installed source environment to open the windowed SQLite application.
-[Developer notes](docs/DEVELOPMENT.md) cover setup, tests and the one-file build.
+| Sign-in | Access |
+| --- | --- |
+| `rep`, `rep_north` | Each representative works with their own assigned or owned records. |
+| `manager` | Can review and update CRM records across the team. |
+| `admin` | Can also manage staff accounts through Staff admin. |
 
-The original PostgreSQL 16/Docker option remains available. Install Docker Desktop,
-copy `.env.example` to `.env`, replace its placeholders and keep `.env` private.
-From the source folder run `docker compose up --build`, then open
-`http://127.0.0.1:8000`. That option uses `admin`, `manager` and `rep` with the
-password chosen in `DEMO_PASSWORD`. It has a separate database from the EXE.
-Stop with Ctrl+C and `docker compose down`. Adding `-v` deletes its database volume.
+A rep can keep the contact already saved on their lead or deal after that contact moves to another rep. This doesn't let them pick unrelated contacts from someone else's list.
 
-## Data and limits
+## What we integrated
 
-Initial regional records are fictional and use reserved `.test` email addresses.
-Never commit working databases, passwords, backups or local settings. Copy selected
-backups to another private device, since a copy on the same laptop cannot cover
-loss of that laptop.
+- **Valentino** built the original CRM and led the final integration. We combined the changes in the same views, kept the existing layout and added regression tests.
+- **Logan** added [Activities search](https://github.com/ValentinoKN/IT-Project-700-TechBridge-CRM-G28/commit/6ee2c347a20542c811e58ef393d9188887bf086c). It uses the existing access and pagination rules.
+- **Ryan** added [follow-up scheduling, status, CSV export and dashboard summaries](https://github.com/ValentinoKN/IT-Project-700-TechBridge-CRM-G28/pull/3). The integration fixed the CSV helper, checked the contact and lead pairing and kept older tasks editable after conversion.
+- **Tokelo** contributed [company and contact checks](https://github.com/ValentinoKN/IT-Project-700-TechBridge-CRM-G28/pull/2) and [the saved-contact fix for lead and deal edits](https://github.com/ValentinoKN/IT-Project-700-TechBridge-CRM-G28/pull/4).
 
-Django hashes account passwords. This local application uses loopback HTTP and
-ordinary SQLite/backup file storage. A public or shared deployment needs a separate
-review of HTTPS, encrypted storage and operational security. This repository does
-not claim that a fresh computer or a disconnected network has passed acceptance
-unless a separate test record supports that result.
+The visible additions are the Activities search, Follow-ups menu and forms, shortcuts from contacts and eligible leads, and a dashboard summary. We kept the existing navigation, styles and page layout.
+
+## Records, backups and restore
+
+Press Windows + R and enter `%LOCALAPPDATA%\TechBridgeCRMGroup28` to find the default workspace. It holds `crm.sqlite3`, `local-settings.json` and the `backups` folder. Moving the EXE doesn't move your records.
+
+Use **Back up records** before upgrading. Keep a copy on a separate private device. **Restore backup** replaces the current database, including its accounts. Choose the correct file and type `RESTORE` only when you mean to replace those records. The app checks the file and takes a safety copy first. Sign in with an account from the backup and check a record you recognise. Keep all databases, settings and backups private.
+
+## Run from source or build the app
+
+These steps are for developers. Install **Python 3.12 x64** with the Python launcher. Choose **Code → Download ZIP** and extract it, or clone this repository. Open PowerShell in the folder containing `manage.py` and `requirements-lock.txt`.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe launch_crm.py --data-dir .\practice-data
+```
+
+This starts the same Windows launcher with a separate practice folder. Close the app before testing or building. The lock file pins Django 5.2.19, Waitress, WhiteNoise and the database dependencies. To run the suite and build your own copy, use the same folder.
+
+```powershell
+$env:USE_SQLITE = '1'
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
+.\.venv\Scripts\python.exe manage.py test --verbosity 2 --noinput
+.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
+.\build_workspace.ps1
+```
+
+The single-file build goes to `dist\TechBridgeCRM.exe`. See [developer instructions](docs/DEVELOPMENT.md) for PostgreSQL 16, Docker, migration checks and build details.
+
+| Project files | What they do |
+| --- | --- |
+| `crm/` | Models, forms, views, routes, admin, migrations and tests |
+| `templates/`, `static/` | Pages, styles and local assets |
+| `config/`, `manage.py` | Django settings and management commands |
+| `launch_crm.py`, `regional_data.py`, `desktop.py` | Windows controls, sample data and database utilities |
+| `build_workspace.ps1`, `requirements-lock.txt` | Windows build and pinned dependencies |
+| `docs/` | [Technical notes and earlier analysis](docs/README.md) |
+
+## What we tested for v1.0.0
+
+On 27 December 2026, the same **71 tests passed on SQLite and PostgreSQL 16.16**. Each run had 0 failures, errors or skips. Django reported no issues or missing migrations. A new database and a populated SQLite upgrade from CRM migration 0005 to 0007 both passed.
+
+The Windows 11 x64 executable passed 13 automated checks with disposable data. These covered first setup, sign-in, roles, the customer workflow, searches, follow-ups, CSV, backup, restore and restart. The test opened the app's local URL in an isolated Chrome session. Default-browser handoff, a separate clean PC and a disconnected network still need checking. PostgreSQL ran on an isolated local server. Docker Compose was not exercised.
+
+## Limits and common fixes
+
+- This is a local project using loopback HTTP. The database and backups have no app-level encryption. Use fictional records. Each PC has its own data. Email entries and follow-ups record work in the CRM without sending messages or reminders.
+- **No first-run prompt** usually means this Windows account already has a workspace. Keep it. Use a separate data folder for a new example.
+- **Already running or browser closed** means you should return to the control window and click **Open CRM**. The port can change.
+- **Can't sign in** means you should check the username and the password chosen for that workspace. An authorised administrator can reset another account.
+- **Missing requirements file or build script** usually means PowerShell is in the wrong directory. Open it where `manage.py` is visible. If `py` is missing, install the Python launcher or use your Python 3.12 x64 interpreter path. The downloaded EXE skips these developer steps.

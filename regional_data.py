@@ -45,7 +45,7 @@ for group, (suffix, sector) in enumerate(EXTRA_SECTORS):
 def populate():
     from django.db import transaction
     from django.utils import timezone
-    from crm.models import Activity, Company, Contact, Deal, Lead, User
+    from crm.models import Activity, Company, Contact, Deal, FollowUp, Lead, User
 
     rep = User.objects.get(username='rep')
     north, created = User.objects.get_or_create(
@@ -58,6 +58,7 @@ def populate():
     statuses = ['Qualified', 'New', 'Contacted', 'Converted', 'Lost']
     sources = ['Website - support enquiry', 'Telephone - equipment enquiry', 'Referral - service enquiry']
     now = timezone.now()
+    sample_pairs = []
     with transaction.atomic():
         for index, (name, area, industry, first, last) in enumerate(COMPANIES):
             owner = rep if index % 2 == 0 else north
@@ -87,6 +88,10 @@ def populate():
                               'notes': f'Fictional {area} enquiry about IT services.'},
                 )
                 leads.append(lead)
+            for person in (contact, accounts):
+                eligible = next((item for item in leads if item.contact_id == person.pk
+                                 and item.status not in ("Converted", "Lost")), None)
+                sample_pairs.append((person, eligible))
             deal, _ = Deal.objects.get_or_create(
                 contact=contact, title=f'{area} service renewal {index + 1:02}',
                 defaults={'owner': owner, 'stage': stages[index % 5],
@@ -116,10 +121,51 @@ def populate():
                 if was_created:
                     Activity.objects.filter(pk=activity.pk).update(created_at=now - timedelta(days=days))
 
+        # Choose distinct contacts from the records already created above.
+        sample_followups = [
+            # Due today: 7
+            (0, 'Call', 'Call the customer to discuss the outstanding service enquiry.', True),
+            (0, 'Email', 'Send the customer the requested service information.', True),
+            (0, 'Meeting', 'Arrange a meeting to discuss the proposed solution.', True),
+            (0, 'Call', 'Follow up on the customer\'s latest enquiry.', True),
+            (0, 'Email', 'Confirm that the customer received the quotation.', True),
+            (0, 'Meeting', 'Discuss the next steps with the customer.', True),
+            (0, 'Call', 'Check whether the customer needs any further assistance.', False),
+
+            # Overdue: 6
+            (-1, 'Email', 'Send a reminder about the outstanding proposal.', True),
+            (-2, 'Call', 'Contact the customer regarding the delayed response.', True),
+            (-3, 'Meeting', 'Follow up on the meeting that still needs to be arranged.', True),
+            (-4, 'Email', 'Request feedback on the previously sent quotation.', True),
+            (-5, 'Call', 'Check the status of the customer service requirements.', True),
+            (-6, 'Email', 'Send a follow-up message regarding the open enquiry.', False),
+
+            # Upcoming: 7
+            (1, 'Call', 'Call the customer to confirm their requirements.', True),
+            (2, 'Email', 'Send additional information about the proposed service.', True),
+            (3, 'Meeting', 'Schedule a discussion about the renewal proposal.', True),
+            (4, 'Call', 'Check whether the customer is ready to proceed.', True),
+            (5, 'Email', 'Send the customer an update on the enquiry.', True),
+            (6, 'Meeting', 'Arrange a follow-up discussion with the customer.', True),
+            (7, 'Call', 'Contact the customer to review the next steps.', False),
+        ]
+        linked = [(person, lead) for person, lead in sample_pairs if lead]
+        count = sum(link for _, _, _, link in sample_followups)
+        chosen = {person.pk for person, _ in linked[:count]}
+        without_lead = iter(person for person, _ in sample_pairs if person.pk not in chosen)
+        with_lead = iter(linked)
+        for days, kind, notes, link in sample_followups:
+            person, lead = next(with_lead) if link else (next(without_lead), None)
+            FollowUp.objects.get_or_create(
+                contact=person, status="Pending",
+                defaults={"lead": lead, "follow_up_type": kind, "scheduled_for": now + timedelta(days=days),
+                          "notes": notes, "assigned_to": person.assigned_to},
+            )
+
 
 def summary():
     from django.db.models import Sum
-    from crm.models import Activity, Company, Contact, Deal, Lead, User
+    from crm.models import Activity, Company, Contact, Deal, FollowUp, Lead, User
     users = {}
     for name in ['rep', 'rep_north', 'manager', 'admin']:
         user = User.objects.get(username=name)
@@ -130,7 +176,7 @@ def summary():
                        'pipeline': str(deals.exclude(stage__in=['Won', 'Lost']).aggregate(total=Sum('value'))['total'] or 0)}
     return {'counts': {'companies': Company.objects.count(), 'contacts': Contact.objects.count(),
                        'leads': Lead.objects.count(), 'deals': Deal.objects.count(),
-                       'activities': Activity.objects.count()}, 'roles': users,
+                       'activities': Activity.objects.count(), 'followups': FollowUp.objects.count()}, 'roles': users,
             'story': {'company': COMPANIES[0][0], 'contact': 'Asha Naidoo',
                       'source': 'Website - support enquiry', 'owner': 'rep',
                       'live_deal_title': 'Coral support proposal', 'live_value': '1500.00'}}

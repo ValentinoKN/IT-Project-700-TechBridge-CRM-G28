@@ -12,8 +12,8 @@ Install Python 3.12 x64. From the source folder:
 
 ```powershell
 py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-.venv\Scripts\python.exe launch_crm.py
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe launch_crm.py
 ```
 
 The windowed launcher asks for the first password and stores local records in
@@ -24,9 +24,9 @@ installation requires internet. The build embeds the local runtime and assets.
 
 ```powershell
 $env:USE_SQLITE = '1'
-.venv\Scripts\python.exe manage.py test crm --verbosity 2
-.venv\Scripts\python.exe manage.py check
-.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
+.\.venv\Scripts\python.exe manage.py test --verbosity 2 --noinput
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
 ```
 
 The suite includes pagination checks for ownership, search, stable pages and full
@@ -36,10 +36,20 @@ the appropriate POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER and
 POSTGRES_PASSWORD for an isolated local test server. Its user needs permission to
 create the test database.
 
+For a disposable fresh SQLite migration check, start in the project folder in a new PowerShell window.
+
+```powershell
+$env:USE_SQLITE = '1'
+$env:SQLITE_PATH = Join-Path $env:TEMP (New-Guid).ToString()
+.\.venv\Scripts\python.exe manage.py migrate --noinput
+.\.venv\Scripts\python.exe manage.py showmigrations crm
+Remove-Item Env:SQLITE_PATH
+```
+
 ## One-file Windows build
 
 ```powershell
-.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
+.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
 .\build_workspace.ps1
 ```
 
@@ -57,7 +67,7 @@ from the presentation one-file build.
 
 ## PostgreSQL with Docker
 
-Follow README.md and replace the placeholders when copying `.env.example` to `.env`.
+Install Docker Desktop, copy `.env.example` to `.env` and replace all secret placeholders locally. Use a separate database password, Django secret key and demo password. Keep the file private. Run `docker compose up --build` from the project folder. Use `admin`, `manager` or `rep` and the `DEMO_PASSWORD` you chose.
 Compose starts PostgreSQL and the Django web service, then exposes the application
 on `127.0.0.1:8000`. `docker compose down` retains the named data volume. Adding
 `-v` removes it. The windowed SQLite workspace does not share that database.
@@ -84,7 +94,7 @@ another device.
 
 ## Migration history and limits
 
-Preserve migrations 0002 through 0005 and any applied history. Data preflight
+Preserve migrations 0001 through 0007 and any applied history. The 0005 → 0006 → 0007 upgrade adds FollowUp and its conditional uniqueness rule, then updates the validation message. Back up before upgrading. Data preflight
 rejects invalid older records so they can be backed up and corrected. An unrelated
 unpublished migration history needs reconciliation instead of faking migrations.
 

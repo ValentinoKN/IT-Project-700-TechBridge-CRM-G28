@@ -21,6 +21,9 @@ urlpatterns = [
     path("deals/<int:pk>/edit/", views.deal_form, name="deal_edit"),
     path("activities/", views.activity_list, name="activity_list"),
     path("activities/add/", views.activity_form, name="activity_add"),
+    path("follow-ups/", views.followup_list, name="followup_list"),
+    path("follow-ups/add/", views.followup_form, name="followup_add"),
+    path("follow-ups/<int:pk>/edit/", views.followup_form, name="followup_edit"),
+    path("follow-ups/leads-for-contact/", views.followup_leads_for_contact, name="followup_leads_for_contact"),
     path("export/<str:record_type>/", views.export_csv, name="export_csv"),
 ]
-

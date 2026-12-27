@@ -16,4 +16,29 @@
     <div class="form-actions"><button class="btn btn-dark">Save</button><a href="javascript:history.back()" class="btn btn-outline-secondary">Cancel</a></div>
   </form>
 </div>
+{% if form.lead %}
+<p class="helptext" id="lead-feedback" role="status"></p>
+<script>
+  const contact = document.getElementById("id_contact");
+  const lead = document.getElementById("id_lead");
+  const feedback = document.getElementById("lead-feedback");
+  let revision = 0;
+  contact.addEventListener("change", async () => {
+    const request = ++revision;
+    lead.replaceChildren(new Option("---------", ""));
+    feedback.textContent = "";
+    if (!contact.value) return;
+    try {
+      const response = await fetch("{% url 'followup_leads_for_contact' %}?contact_id=" +
+                                   encodeURIComponent(contact.value));
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (request !== revision) return;
+      for (const item of data.leads) lead.add(new Option(item.label, item.id));
+    } catch {
+      if (request === revision) feedback.textContent = "Could not load leads. Select the contact again.";
+    }
+  });
+</script>
+{% endif %}
 {% endblock %}

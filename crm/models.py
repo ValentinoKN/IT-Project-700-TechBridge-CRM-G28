@@ -137,3 +137,79 @@ class Activity(models.Model):
         # An activity must be about one thing. Both blank or both selected makes the record confusing.
         if bool(self.contact_id) == bool(self.deal_id):
             raise ValidationError("Choose one linked contact or one linked deal.")
+
+
+class FollowUp(models.Model):
+    TYPE_CHOICES = [
+        ("Call", "Call"),
+        ("Email", "Email"),
+        ("Meeting", "Meeting"),
+    ]
+
+    STATUS_CHOICES = [
+        ("Pending", "Pending"),
+        ("Completed", "Completed"),
+        ("Cancelled", "Cancelled"),
+    ]
+
+    contact = models.ForeignKey(
+        Contact,
+        on_delete=models.PROTECT,
+        related_name="follow_ups"
+    )
+
+    lead = models.ForeignKey(
+        Lead,
+        on_delete=models.PROTECT,
+        related_name="follow_ups",
+        null=True,
+        blank=True
+    )
+
+    follow_up_type = models.CharField(
+        max_length=10,
+        choices=TYPE_CHOICES
+    )
+
+    scheduled_for = models.DateTimeField()
+
+    notes = models.TextField(blank=True)
+
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_CHOICES,
+        default="Pending"
+    )
+
+    assigned_to = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        related_name="follow_ups"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["scheduled_for"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["contact"],
+                condition=models.Q(status="Pending"),
+                name="one_pending_followup_per_contact",
+                violation_error_message=(
+                    "This contact already has a pending follow-up scheduled. "
+                    "Please review it before adding another."
+                ),
+            ),
+        ]
+
+    def clean(self):
+        if self.lead_id and self.contact_id and self.lead.contact_id != self.contact_id:
+            raise ValidationError(
+                "The selected lead must belong to the selected contact."
+            )
+
+    def __str__(self):
+        return f"{self.follow_up_type} - {self.contact}"

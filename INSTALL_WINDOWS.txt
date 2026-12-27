@@ -1,5 +1,15 @@
 TechBridge CRM - Windows application
 
+GET THE APPLICATION
+Download the single Windows x64 file from the official GitHub release.
+https://github.com/ValentinoKN/IT-Project-700-TechBridge-CRM-G28/releases/download/v1.0.0/TechBridgeCRM.exe
+The SHA-256 for v1.0.0 is
+4F0D8BF60557B271899A543301AD3A145D5DAA0C0293DCA15FD638F8D74F3F5D
+
+You need Windows x64 and a browser. No Git, Python, Docker or source files are
+required. Create a TechBridge folder on the Desktop for the EXE. The application
+keeps records separately under your Windows account.
+
 FIRST RUN
 1. Save the supplied TechBridgeCRM.exe in a folder you can access on Windows x64.
 2. Double-click it. The runtime and assets are embedded in this one EXE.
@@ -9,6 +19,8 @@ FIRST RUN
    admin, manager, rep and rep_north. They initially use the password you chose.
 5. The control window opens the browser login page. Open CRM opens that page again.
    Use the address shown by the control window rather than assuming a fixed port.
+6. Sign in as rep for your own records or manager for all team records.
+   Use the password you chose during setup.
 
 USING THE APPLICATION
 Keep the control window open. Closing the browser leaves the local server running.
@@ -16,18 +28,25 @@ Closing the control window stops it. Reopen TechBridgeCRM.exe to return later.
 
 Use the left menu to move between the dashboard and customer records. Search narrows
 a list. Clear returns to the full list you can access. Previous and Next move
-between pages of up to 25 records. Export CSV includes all permitted search matches,
-including matches on later pages.
+between pages of up to 25 records. Companies, Leads, Deals and Follow-ups have
+an Export CSV button. Exports include every permitted search match across pages.
 
 Add a company, contact and lead in that order. Convert an eligible lead to create a
 linked deal, then enter the proposal stage and value. Log an activity against one
 contact or one deal. Administrators maintain staff accounts through Staff admin.
 
+Search Activities by note, activity type, direct contact name or deal title.
+In Follow-ups, add a call, email or meeting for a contact. You can link an open
+lead. Choose a South African date and time. Only one pending follow-up is allowed
+per contact. Edit the existing one to change its time, complete it or cancel it.
+The dashboard groups pending tasks into overdue, due today and upcoming.
+
 BACKUPS AND RESTORATION
 Back up records creates a dated SQLite copy. Restore backup opens a file chooser.
 Type RESTORE only when you intend to replace the current records with that copy.
 The launcher pauses the server, checks the selected database and makes a safety
-copy before replacement. After restoring, sign in and check a known recovered value.
+copy before replacement. Accounts also go back to the saved state. After restoring,
+sign in with an account from the backup and check a known recovered value.
 
 The data folder is %LOCALAPPDATA%\TechBridgeCRMGroup28. It contains crm.sqlite3,
 local-settings.json and a backups folder. Keep them private. Save selected backups
@@ -43,8 +62,8 @@ IF SOMETHING GOES WRONG
 - Browser closed: use Open CRM in the control window.
 - Forgotten password: an authorised administrator can change another account's
   password. Keep the database and ask for assistance if all account access is lost.
-- Windows warning: this project build is unsigned. Record the message and ask the
-  group for help. Do not disable antivirus to get around a warning.
+- Windows warning: this project build is unsigned. Verify the download source
+  and hash. Ask your administrator if it is blocked. Keep antivirus enabled.
 - A failed upgrade or restoration: retain the safety copy and the full error.
   A failed recovery leaves the server stopped for attention.
 
