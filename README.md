@@ -93,7 +93,7 @@ The single-file build goes to `dist\TechBridgeCRM.exe`. See [developer instructi
 
 On 27 December 2026, the same **71 tests passed on SQLite and PostgreSQL 16.16**. Each run had 0 failures, errors or skips. Django reported no issues or missing migrations. A new database and a populated SQLite upgrade from CRM migration 0005 to 0007 both passed.
 
-The Windows 11 x64 executable passed 13 automated checks with disposable data. These covered first setup, sign-in, roles, the customer workflow, searches, follow-ups, CSV, backup, restore and restart. The test opened the app's local URL in an isolated Chrome session. Default-browser handoff, a separate clean PC and a disconnected network still need checking. PostgreSQL ran on an isolated local server. Docker Compose was not exercised.
+The Windows 11 x64 executable passed 13 automated checks with disposable data. These covered first setup, sign-in, roles, the customer workflow, searches, follow-ups, CSV, backup, restore and restart. The test opened the app's local URL in an isolated Chrome session. We then downloaded the release, matched its SHA-256 to the tested file and checked that the launcher opened Microsoft Edge at the local sign-in page on the same PC. We still need to try a separate clean PC and a disconnected network. PostgreSQL ran on an isolated local server. Docker Compose was not exercised.
 
 ## Limits and common fixes
 
